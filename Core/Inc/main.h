@@ -69,10 +69,16 @@ void Error_Handler(void);
 #define V_BATT_GPIO_Port GPIOA
 #define V_ALIM_Pin GPIO_PIN_5
 #define V_ALIM_GPIO_Port GPIOA
+#define CHG_Pin GPIO_PIN_6
+#define CHG_GPIO_Port GPIOA
 #define TACHY_FAN_Pin GPIO_PIN_7
 #define TACHY_FAN_GPIO_Port GPIOA
+#define PGOOD_Pin GPIO_PIN_0
+#define PGOOD_GPIO_Port GPIOB
 #define CMD_FAN_Pin GPIO_PIN_8
 #define CMD_FAN_GPIO_Port GPIOA
+#define CS_LED_Pin GPIO_PIN_10
+#define CS_LED_GPIO_Port GPIOA
 #define CS_BME680_Pin GPIO_PIN_15
 #define CS_BME680_GPIO_Port GPIOA
 #define SPI_SCK_Pin GPIO_PIN_3
@@ -85,8 +91,6 @@ void Error_Handler(void);
 #define RES_LCD_GPIO_Port GPIOB
 #define DC_LCD_Pin GPIO_PIN_7
 #define DC_LCD_GPIO_Port GPIOB
-#define CS_LCD_Pin GPIO_PIN_8
-#define CS_LCD_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

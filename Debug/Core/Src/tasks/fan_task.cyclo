@@ -1,0 +1,4 @@
+../Core/Src/tasks/fan_task.c:30:13:FanTask_Run	3
+../Core/Src/tasks/fan_task.c:61:14:FanTask_Create	2
+../Core/Src/tasks/fan_task.c:79:14:FanTask_SetSpeed	3
+../Core/Src/tasks/fan_task.c:95:14:FanTask_GetRpm	2

@@ -1,34 +1,39 @@
 /**
+ ******************************************************************************
  * @file    encoder_driver.c
- * @brief   Implémentation du driver encodeur (TIM2, 32 bits). Doc publique : voir encoder_driver.h
+ * @brief   Implémentation du driver encodeur. Doc publique : voir encoder_driver.h
  * @author  Enzo Perrier
+ ******************************************************************************
  */
 
 /* Includes ------------------------------------------------------------------*/
-#include "main.h"                       /* Inclut stm32g4xx_hal.h et les labels CubeMX */
+#include "main.h"
 #include "drivers/encoder_driver.h"
 
 #include <stdbool.h>
 
 /* Extern variables ----------------------------------------------------------*/
-extern TIM_HandleTypeDef htim2;         /* Généré par CubeMX : TIM2 en Encoder Mode */
+extern TIM_HandleTypeDef htim2;     /* Généré par CubeMX : TIM2 en mode encodeur (32 bits) */
 
 /* Private constants ---------------------------------------------------------*/
 
-/** Délai minimum entre deux appuis valides, en millisecondes. */
+/** Durée minimale entre deux appuis acceptés (anti-rebond logiciel), en ms. */
 #define ENCODER_BUTTON_DEBOUNCE_MS  (50U)
 
 /* Private variables ---------------------------------------------------------*/
-static bool                     encoder_initialized = false;
-static uint32_t                 raw_previous        = 0U;   /* Dernière valeur BRUTE du compteur */
-static int32_t                  position_total      = 0;
-static Encoder_ButtonCallback_t button_callback     = NULL;
+static bool     s_initialized = false;
+static uint32_t s_lastRaw     = 0U;     /* Dernière valeur brute du compteur */
+static int32_t  s_position    = 0U;     /* Position cumulée depuis l'init */
+
+static volatile Encoder_ButtonCallback_t s_buttonCallback = NULL;
+static volatile uint32_t s_lastPressMs  = 0U;
+static volatile bool     s_hasLastPress = false;
 
 /* Exported functions --------------------------------------------------------*/
 
 Encoder_Status_t Encoder_Init(void)
 {
-    if (encoder_initialized)
+    if (s_initialized)
     {
         return ENCODER_OK;
     }
@@ -38,9 +43,9 @@ Encoder_Status_t Encoder_Init(void)
         return ENCODER_ERROR;
     }
 
-    raw_previous        = __HAL_TIM_GET_COUNTER(&htim2);
-    position_total      = 0;
-    encoder_initialized = true;
+    s_lastRaw     = __HAL_TIM_GET_COUNTER(&htim2);
+    s_position    = 0;
+    s_initialized = true;
 
     return ENCODER_OK;
 }
@@ -52,43 +57,44 @@ Encoder_Status_t Encoder_GetPosition(int32_t *p_position)
         return ENCODER_INVALID_PARAM;
     }
 
-    if (!encoder_initialized)
+    if (!s_initialized)
     {
         return ENCODER_NOT_INITIALIZED;
     }
 
-    uint32_t raw_now = __HAL_TIM_GET_COUNTER(&htim2);
+    /* Compteur 32 bits : la différence non signée, relue en signé, donne le
+     * déplacement correct même si le compteur déborde (0 <-> 0xFFFFFFFF). */
+    uint32_t raw   = __HAL_TIM_GET_COUNTER(&htim2);
+    int32_t  delta = (int32_t)(raw - s_lastRaw);
 
-    /* Choix assumé : soustraction non signée puis conversion en signé.
-     * Le compteur étant sur 32 bits, le passage par zéro est géré par
-     * l'arithmétique modulo 2^32. */
-    int32_t delta = (int32_t)(raw_now - raw_previous);
+    s_lastRaw   = raw;
+    s_position += delta;
 
-    position_total += delta;
-    raw_previous    = raw_now;      /* On mémorise la valeur BRUTE, jamais la position cumulée */
-
-    *p_position = position_total;
+    *p_position = s_position;
 
     return ENCODER_OK;
 }
 
 void Encoder_RegisterButtonCallback(Encoder_ButtonCallback_t callback)
 {
-    button_callback = callback;
+    s_buttonCallback = callback;
 }
 
 void Encoder_OnButtonIrq(void)
 {
-    static uint32_t last_press_tick = 0U;   /* Anti-rebond logiciel */
-    uint32_t now = HAL_GetTick();
+    uint32_t now_ms = HAL_GetTick();
 
-    if ((now - last_press_tick) >= ENCODER_BUTTON_DEBOUNCE_MS)
+    if (s_hasLastPress && ((now_ms - s_lastPressMs) < ENCODER_BUTTON_DEBOUNCE_MS))
     {
-        last_press_tick = now;
+        return;     /* Rebond : ignoré */
+    }
 
-        if (button_callback != NULL)
-        {
-            button_callback();
-        }
+    s_lastPressMs  = now_ms;
+    s_hasLastPress = true;
+
+    Encoder_ButtonCallback_t callback = s_buttonCallback;
+    if (callback != NULL)
+    {
+        callback();
     }
 }
