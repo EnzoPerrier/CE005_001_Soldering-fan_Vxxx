@@ -1,0 +1,2 @@
+../Core/Src/app/battery.c:22:17:PercentFromMillivolts	4
+../Core/Src/app/battery.c:40:6:Battery_Update	5

@@ -1,0 +1,9 @@
+../Core/Src/ui/ui_view.c:18:13:DrawCentered	7
+../Core/Src/ui/ui_view.c:43:13:Put2Digits	1
+../Core/Src/ui/ui_view.c:50:13:DrawSpeed	3
+../Core/Src/ui/ui_view.c:62:13:DrawTimerStatus	3
+../Core/Src/ui/ui_view.c:82:13:PutVolts	1
+../Core/Src/ui/ui_view.c:90:13:DrawPower	6
+../Core/Src/ui/ui_view.c:125:13:DrawMenuItems	5
+../Core/Src/ui/ui_view.c:134:13:DrawEditValue	2
+../Core/Src/ui/ui_view.c:147:6:UiView_Render	26

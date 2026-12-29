@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Core/Src/tasks/fan_task.c 
+../Core/Src/tasks/fan_task.c \
+../Core/Src/tasks/ui_task.c 
 
 OBJS += \
-./Core/Src/tasks/fan_task.o 
+./Core/Src/tasks/fan_task.o \
+./Core/Src/tasks/ui_task.o 
 
 C_DEPS += \
-./Core/Src/tasks/fan_task.d 
+./Core/Src/tasks/fan_task.d \
+./Core/Src/tasks/ui_task.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +24,7 @@ Core/Src/tasks/%.o Core/Src/tasks/%.su Core/Src/tasks/%.cyclo: ../Core/Src/tasks
 clean: clean-Core-2f-Src-2f-tasks
 
 clean-Core-2f-Src-2f-tasks:
-	-$(RM) ./Core/Src/tasks/fan_task.cyclo ./Core/Src/tasks/fan_task.d ./Core/Src/tasks/fan_task.o ./Core/Src/tasks/fan_task.su
+	-$(RM) ./Core/Src/tasks/fan_task.cyclo ./Core/Src/tasks/fan_task.d ./Core/Src/tasks/fan_task.o ./Core/Src/tasks/fan_task.su ./Core/Src/tasks/ui_task.cyclo ./Core/Src/tasks/ui_task.d ./Core/Src/tasks/ui_task.o ./Core/Src/tasks/ui_task.su
 
 .PHONY: clean-Core-2f-Src-2f-tasks
 

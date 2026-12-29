@@ -312,7 +312,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
   hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
   hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
   hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
@@ -516,22 +516,28 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, CS_LED_Pin|CS_BME680_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(CS_BME680_GPIO_Port, CS_BME680_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, RES_LCD_Pin|DC_LCD_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, RES_LCD_Pin|DC_LCD_Pin|CS_LCD_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : ENCOD_SW_Pin CHG_Pin */
-  GPIO_InitStruct.Pin = ENCOD_SW_Pin|CHG_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pin : ENCOD_SW_Pin */
+  GPIO_InitStruct.Pin = ENCOD_SW_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(ENCOD_SW_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PA3 PA9 */
-  GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_9;
+  /*Configure GPIO pins : PA3 PA9 PA10 */
+  GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_9|GPIO_PIN_10;
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : CHG_Pin */
+  GPIO_InitStruct.Pin = CHG_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(CHG_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PGOOD_Pin */
   GPIO_InitStruct.Pin = PGOOD_Pin;
@@ -539,25 +545,23 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(PGOOD_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : CS_LED_Pin CS_BME680_Pin */
-  GPIO_InitStruct.Pin = CS_LED_Pin|CS_BME680_Pin;
+  /*Configure GPIO pin : CS_BME680_Pin */
+  GPIO_InitStruct.Pin = CS_BME680_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(CS_BME680_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : RES_LCD_Pin DC_LCD_Pin */
-  GPIO_InitStruct.Pin = RES_LCD_Pin|DC_LCD_Pin;
+  /*Configure GPIO pins : RES_LCD_Pin DC_LCD_Pin CS_LCD_Pin */
+  GPIO_InitStruct.Pin = RES_LCD_Pin|DC_LCD_Pin|CS_LCD_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : PB8 */
-  GPIO_InitStruct.Pin = GPIO_PIN_8;
-  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

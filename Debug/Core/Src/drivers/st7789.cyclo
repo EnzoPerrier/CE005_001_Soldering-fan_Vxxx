@@ -1,0 +1,7 @@
+../Core/Src/drivers/st7789.c:32:13:Lcd_Select	1
+../Core/Src/drivers/st7789.c:38:13:Lcd_Backlight	1
+../Core/Src/drivers/st7789.c:48:24:Lcd_Send	2
+../Core/Src/drivers/st7789.c:61:24:Lcd_Command	3
+../Core/Src/drivers/st7789.c:76:24:Lcd_SetRange	1
+../Core/Src/drivers/st7789.c:83:17:ST7789_Init	9
+../Core/Src/drivers/st7789.c:124:17:ST7789_FillRect	11

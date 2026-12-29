@@ -40,7 +40,7 @@ extern ADC_HandleTypeDef hadc2;         /* Généré par CubeMX : ADC2, scan 2 r
 
 /** Pont diviseur alimentation : R haute et R basse, en ohms. */
 #define ADCMON_SUPPLY_R_TOP_OHM     (100000U)   /* A MODIFIER selon le schéma */
-#define ADCMON_SUPPLY_R_BOT_OHM     (160000U)    /* A MODIFIER selon le schéma */
+#define ADCMON_SUPPLY_R_BOT_OHM     (150000U)    /* A MODIFIER selon le schéma */
 
 /** Nombre de mesures moyennées pour réduire le bruit. */
 #define ADCMON_AVG_SAMPLES          (8U)

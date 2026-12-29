@@ -7,17 +7,20 @@
 C_SRCS += \
 ../Core/Src/drivers/adc_monitor.c \
 ../Core/Src/drivers/encoder_driver.c \
-../Core/Src/drivers/fan_driver.c 
+../Core/Src/drivers/fan_driver.c \
+../Core/Src/drivers/st7789.c 
 
 OBJS += \
 ./Core/Src/drivers/adc_monitor.o \
 ./Core/Src/drivers/encoder_driver.o \
-./Core/Src/drivers/fan_driver.o 
+./Core/Src/drivers/fan_driver.o \
+./Core/Src/drivers/st7789.o 
 
 C_DEPS += \
 ./Core/Src/drivers/adc_monitor.d \
 ./Core/Src/drivers/encoder_driver.d \
-./Core/Src/drivers/fan_driver.d 
+./Core/Src/drivers/fan_driver.d \
+./Core/Src/drivers/st7789.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -27,7 +30,7 @@ Core/Src/drivers/%.o Core/Src/drivers/%.su Core/Src/drivers/%.cyclo: ../Core/Src
 clean: clean-Core-2f-Src-2f-drivers
 
 clean-Core-2f-Src-2f-drivers:
-	-$(RM) ./Core/Src/drivers/adc_monitor.cyclo ./Core/Src/drivers/adc_monitor.d ./Core/Src/drivers/adc_monitor.o ./Core/Src/drivers/adc_monitor.su ./Core/Src/drivers/encoder_driver.cyclo ./Core/Src/drivers/encoder_driver.d ./Core/Src/drivers/encoder_driver.o ./Core/Src/drivers/encoder_driver.su ./Core/Src/drivers/fan_driver.cyclo ./Core/Src/drivers/fan_driver.d ./Core/Src/drivers/fan_driver.o ./Core/Src/drivers/fan_driver.su
+	-$(RM) ./Core/Src/drivers/adc_monitor.cyclo ./Core/Src/drivers/adc_monitor.d ./Core/Src/drivers/adc_monitor.o ./Core/Src/drivers/adc_monitor.su ./Core/Src/drivers/encoder_driver.cyclo ./Core/Src/drivers/encoder_driver.d ./Core/Src/drivers/encoder_driver.o ./Core/Src/drivers/encoder_driver.su ./Core/Src/drivers/fan_driver.cyclo ./Core/Src/drivers/fan_driver.d ./Core/Src/drivers/fan_driver.o ./Core/Src/drivers/fan_driver.su ./Core/Src/drivers/st7789.cyclo ./Core/Src/drivers/st7789.d ./Core/Src/drivers/st7789.o ./Core/Src/drivers/st7789.su
 
 .PHONY: clean-Core-2f-Src-2f-drivers
 
