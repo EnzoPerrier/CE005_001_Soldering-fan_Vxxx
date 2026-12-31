@@ -17,7 +17,9 @@
 #define UI_TASK_STACK_WORDS           (512U)     /**< Pile, en mots de 32 bits. */
 #define UI_TASK_PERIOD_MS             (20U)      /**< Période de rafraîchissement. */
 #define UI_MEASURE_PERIOD_MS          (500U)     /**< Période des mesures de tension. */
-#define UI_TASK_FLAG_CLICK            (0x0001U)  /**< Appui bouton. */
+#define BUTTON_TASK_STACK_WORDS       (192U)     /**< Pile de la tâche bouton. */
+#define BUTTON_TASK_PERIOD_MS         (10U)      /**< Échantillonnage du bouton. */
+#define BUTTON_QUEUE_LENGTH           (8U)       /**< Changements d'état en attente. */
 #define UI_ENCODER_PULSES_PER_DETENT  (2)        /**< À mesurer sur votre encodeur. */
 #define UI_ENCODER_DIRECTION          (1)        /**< +1 normal, -1 inversé. */
 
@@ -25,10 +27,39 @@ static StaticTask_t s_tcb;
 static StackType_t  s_stack[UI_TASK_STACK_WORDS];
 static osThreadId_t s_handle = NULL;
 
-/** @brief Callback bouton (contexte ISR) : réveille seulement la tâche. */
-static void UiTask_OnButton(void)
+/** @brief Changement d'état du bouton, daté. */
+typedef struct { uint32_t ms; bool pressed; } ButtonEvent_t;
+
+static StaticTask_t       s_buttonTcb;
+static StackType_t        s_buttonStack[BUTTON_TASK_STACK_WORDS];
+static StaticQueue_t      s_queueCb;
+static uint8_t            s_queueMem[BUTTON_QUEUE_LENGTH * sizeof(ButtonEvent_t)];
+static osMessageQueueId_t s_queue = NULL;
+
+/**
+ * @brief   Échantillonne le bouton, même pendant que l'écran est dessiné.
+ * @details Priorité supérieure à la tâche d'interface ; ne fait que dater les changements.
+ */
+static void ButtonTask_Run(void *argument)
 {
-    (void)osThreadFlagsSet(s_handle, UI_TASK_FLAG_CLICK);
+    (void)argument;
+    bool last = false;
+
+    for (;;)
+    {
+        const bool pressed = Encoder_IsButtonPressed();
+
+        if (pressed != last)
+        {
+            const ButtonEvent_t event = { .ms = HAL_GetTick(), .pressed = pressed };
+
+            if (osMessageQueuePut(s_queue, &event, 0U, 0U) == osOK)
+            {
+                last = pressed;     /* File pleine : nouvel essai au prochain tour. */
+            }
+        }
+        osDelay(BUTTON_TASK_PERIOD_MS);
+    }
 }
 
 /** @brief Retourne le nombre de crans tournés depuis le dernier appel. */
@@ -87,22 +118,22 @@ static void UiTask_Run(void *argument)
     /* Sans écran, le réglage à l'encodeur et le ventilateur restent utilisables. */
     const bool has_display = (ST7789_Init() == ST7789_OK);
 
-    Encoder_RegisterButtonCallback(UiTask_OnButton);
-
     for (;;)
     {
-        /* Attente d'un appui, au plus une période. Bit de poids fort = timeout. */
-        const uint32_t flags = osThreadFlagsWait(UI_TASK_FLAG_CLICK, osFlagsWaitAny,
-                                                 pdMS_TO_TICKS(UI_TASK_PERIOD_MS));
+        osDelay(UI_TASK_PERIOD_MS);
+
         const uint32_t now_ms = HAL_GetTick();
 
         UiModel_Tick(&model, now_ms);
         UiModel_OnRotate(&model, UiTask_ReadDetents(), now_ms);
 
-        if (((flags & osFlagsError) == 0U) && ((flags & UI_TASK_FLAG_CLICK) != 0U))
+        /* Rejoue les changements dans l'ordre, puis surveille la durée de l'appui. */
+        ButtonEvent_t event;
+        while (osMessageQueueGet(s_queue, &event, NULL, 0U) == osOK)
         {
-            UiModel_OnClick(&model, now_ms);
+            UiModel_OnButton(&model, event.pressed, event.ms);
         }
+        UiModel_OnButton(&model, model.button_down, HAL_GetTick());
 
         if (model.speed != sent_speed)
         {
@@ -117,6 +148,8 @@ static void UiTask_Run(void *argument)
         {
             last_measure_ms = now_ms;
             UiTask_MeasurePower(&model);
+            model.rpm_valid = (FanTask_GetRpm(&model.rpm) == FAN_OK);
+            model.anim_step++;
         }
 
         if (has_display)
@@ -136,6 +169,31 @@ UiTask_Status_t UiTask_Create(void)
         .stack_size = sizeof(s_stack),
         .priority   = osPriorityNormal
     };
+
+    static const osMessageQueueAttr_t queueAttr = {
+        .name    = "buttonQueue",
+        .cb_mem  = &s_queueCb,
+        .cb_size = sizeof(s_queueCb),
+        .mq_mem  = s_queueMem,
+        .mq_size = sizeof(s_queueMem)
+    };
+    static const osThreadAttr_t buttonAttr = {
+        .name       = "buttonTask",
+        .cb_mem     = &s_buttonTcb,
+        .cb_size    = sizeof(s_buttonTcb),
+        .stack_mem  = s_buttonStack,
+        .stack_size = sizeof(s_buttonStack),
+        .priority   = osPriorityAboveNormal
+    };
+
+    if (s_queue == NULL)
+    {
+        s_queue = osMessageQueueNew(BUTTON_QUEUE_LENGTH, sizeof(ButtonEvent_t), &queueAttr);
+        if ((s_queue == NULL) || (osThreadNew(ButtonTask_Run, NULL, &buttonAttr) == NULL))
+        {
+            return UITASK_ERROR;
+        }
+    }
 
     if (s_handle == NULL)
     {

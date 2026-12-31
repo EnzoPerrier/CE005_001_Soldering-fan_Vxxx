@@ -1,5 +1,5 @@
-../Core/Src/tasks/ui_task.c:29:13:UiTask_OnButton	1
-../Core/Src/tasks/ui_task.c:35:16:UiTask_ReadDetents	2
-../Core/Src/tasks/ui_task.c:55:13:UiTask_MeasurePower	2
-../Core/Src/tasks/ui_task.c:70:13:UiTask_Run	8
-../Core/Src/tasks/ui_task.c:129:17:UiTask_Create	2
+../Core/Src/tasks/ui_task.c:43:13:ButtonTask_Run	3
+../Core/Src/tasks/ui_task.c:66:16:UiTask_ReadDetents	2
+../Core/Src/tasks/ui_task.c:86:13:UiTask_MeasurePower	2
+../Core/Src/tasks/ui_task.c:101:13:UiTask_Run	7
+../Core/Src/tasks/ui_task.c:162:17:UiTask_Create	5

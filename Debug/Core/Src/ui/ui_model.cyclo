@@ -3,4 +3,6 @@
 ../Core/Src/ui/ui_model.c:33:6:UiModel_Init	1
 ../Core/Src/ui/ui_model.c:39:6:UiModel_OnRotate	7
 ../Core/Src/ui/ui_model.c:73:6:UiModel_OnClick	8
-../Core/Src/ui/ui_model.c:113:6:UiModel_Tick	5
+../Core/Src/ui/ui_model.c:114:13:TogglePower	2
+../Core/Src/ui/ui_model.c:123:6:UiModel_OnButton	9
+../Core/Src/ui/ui_model.c:143:6:UiModel_Tick	5

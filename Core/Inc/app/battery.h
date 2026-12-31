@@ -18,6 +18,8 @@
 #define BATTERY_EXTERNAL_ON_MV        (4300U)
 #define BATTERY_EXTERNAL_OFF_MV       (4250U)
 
+#define BATTERY_FULL_MV               (4150U)  /**< Seuil « probablement chargée ». */
+#define BATTERY_FULL_SAMPLES          (7200U)  /**< Mesures consécutives (1 h à 2 par seconde). */
 #define BATTERY_LOW_PERCENT           (15U)   /**< Seuil d'alerte. */
 
 /** @brief État de l'alimentation. Initialiser à zéro. */
@@ -28,6 +30,8 @@ typedef struct
     uint8_t  percent;      /*!< Charge estimée, par pas de 5 % */
     bool     external;     /*!< Alimentation externe présente */
     bool     valid;        /*!< Les mesures sont exploitables */
+    bool     full;         /*!< Charge probablement terminée (estimation) */
+    uint16_t full_count;   /*!< Mesures consécutives au-dessus du seuil */
 } Battery_State_t;
 
 /**

@@ -110,6 +110,36 @@ void UiModel_OnClick(UiModel_t *p_model, uint32_t now_ms)
     }
 }
 
+/** @brief Marche / arrêt par appui long. */
+static void TogglePower(UiModel_t *p_model, uint32_t now_ms)
+{
+    p_model->speed         = (p_model->speed > 0) ? 0 : UI_SPEED_MAX;
+    p_model->timer_state   = UI_TIMER_OFF;
+    p_model->remaining_s   = 0U;
+    p_model->screen        = UI_SCREEN_HOME;
+    p_model->last_input_ms = now_ms;
+}
+
+void UiModel_OnButton(UiModel_t *p_model, bool pressed, uint32_t now_ms)
+{
+    if (pressed && !p_model->button_down)
+    {
+        p_model->press_ms  = now_ms;
+        p_model->long_done = false;
+    }
+    else if (pressed && !p_model->long_done &&
+             ((now_ms - p_model->press_ms) >= UI_LONG_PRESS_MS))
+    {
+        p_model->long_done = true;
+        TogglePower(p_model, now_ms);
+    }
+    else if (!pressed && p_model->button_down && !p_model->long_done)
+    {
+        UiModel_OnClick(p_model, now_ms);
+    }
+    p_model->button_down = pressed;
+}
+
 void UiModel_Tick(UiModel_t *p_model, uint32_t now_ms)
 {
     if (p_model->timer_state == UI_TIMER_RUNNING)

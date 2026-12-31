@@ -15,6 +15,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
 
 /**
  * @brief Codes de retour du driver encodeur.
@@ -59,6 +60,12 @@ Encoder_Status_t Encoder_Init(void);
  * @retval  ENCODER_INVALID_PARAM    p_position est NULL.
  */
 Encoder_Status_t Encoder_GetPosition(int32_t *p_position);
+
+/**
+ * @brief   Indique si le bouton est actuellement enfoncé (actif à l'état bas).
+ * @note    Sans anti-rebond : le filtre RC de la carte s'en charge.
+ */
+bool Encoder_IsButtonPressed(void);
 
 /**
  * @brief   Enregistre le callback d'appui bouton.

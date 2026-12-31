@@ -75,6 +75,11 @@ Encoder_Status_t Encoder_GetPosition(int32_t *p_position)
     return ENCODER_OK;
 }
 
+bool Encoder_IsButtonPressed(void)
+{
+    return (HAL_GPIO_ReadPin(ENCOD_SW_GPIO_Port, ENCOD_SW_Pin) == GPIO_PIN_RESET);
+}
+
 void Encoder_RegisterButtonCallback(Encoder_ButtonCallback_t callback)
 {
     s_buttonCallback = callback;

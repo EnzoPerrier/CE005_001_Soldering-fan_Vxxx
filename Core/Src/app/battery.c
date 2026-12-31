@@ -58,6 +58,16 @@ void Battery_Update(Battery_State_t *p_state, uint32_t battery_mv,
     p_state->external  = external;
     p_state->valid     = true;
 
+    if (external && (p_state->battery_mv >= BATTERY_FULL_MV))
+    {
+        if (p_state->full_count < BATTERY_FULL_SAMPLES) { p_state->full_count++; }
+    }
+    else
+    {
+        p_state->full_count = 0U;
+    }
+    p_state->full = (p_state->full_count >= BATTERY_FULL_SAMPLES);
+
     const uint32_t sag = (BATTERY_SAG_MV_AT_FULL_LOAD * load_percent) / 100U;
     const uint32_t raw = PercentFromMillivolts(p_state->battery_mv + sag);
     p_state->percent = (uint8_t)(((raw + 2U) / 5U) * 5U);

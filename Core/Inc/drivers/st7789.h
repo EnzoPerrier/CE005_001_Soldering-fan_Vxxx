@@ -26,6 +26,7 @@
 #define ST7789_BLACK      (0x0000U)
 #define ST7789_WHITE      (0xFFFFU)
 #define ST7789_RED        (0xF800U)
+#define ST7789_GREEN      (0x07E0U)
 #define ST7789_CYAN       (0x07FFU)
 #define ST7789_ORANGE     (0xFD20U)
 #define ST7789_GREY       (0x8410U)
